@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Website Content Manager | Wander Venture</title>
+  <style>
+    :root{--navy:#081C3A;--orange:#FF7A00;--line:#E5E7EB;--muted:#667085}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4F8FB;color:#1E293B}
+    header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+    header h1{font-size:1.05rem;margin:0;flex:1}
+    button,.btn{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;min-height:42px;font-weight:600}
+    button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+    header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+    header button.primary{background:var(--orange);border-color:var(--orange)}
+    main{max-width:980px;margin:0 auto;padding:18px}
+    .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 28px rgba(8,28,58,.08)}
+    #login{max-width:420px;margin:8vh auto}
+    label{display:block;font-weight:600;font-size:.88rem;margin:10px 0 4px}
+    input:not([type=checkbox]),select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+    input.bad{border-color:#D92D20}
+    .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+    .tabs button{white-space:nowrap}
+    .tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .ce-item{border:1.5px solid var(--line);border-radius:12px;margin:10px 0;background:#FBFDFE}
+    .ce-item>summary{padding:12px 14px;font-weight:700;cursor:pointer}
+    .ce-body{padding:0 14px 14px}
+    .ce-bool{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .ce-bool input{width:22px;height:22px}.ce-bool label{margin:0}
+    .ce-bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .ce-del{color:#B42318;border-color:#FDA29B}
+    .ce-add{width:100%;border-style:dashed;margin-top:6px}
+    .ce-empty,.hint{color:var(--muted);font-size:.9rem}
+    .ce-list .ce-list{margin-top:6px}
+    #status{min-height:1.4em;font-weight:600;margin:10px 0}
+    .ok{color:#137A3E}.err{color:#B42318}
+    [hidden]{display:none!important}
+  </style>
+  <script src="wv-content.js"></script>
+  <script src="wv-content-editor.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Wander Venture — Website Content Manager</h1>
+    <span id="who" hidden></span>
+    <button type="button" id="saveBtn" class="primary" hidden>Save &amp; Publish</button>
+    <a class="btn" href="index.html" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-color:rgba(255,255,255,.4)" id="viewSite" hidden>View site</a>
+    <button type="button" id="signOut" hidden>Sign out</button>
+  </header>
+  <main>
+    <section id="login" class="card">
+      <h2 style="margin-top:0">Sign in</h2>
+      <p class="hint">Authorised Wander Venture staff only. This is a Firebase account — separate from the corporate portal login.</p>
+      <form id="loginForm" data-wv-skip>
+        <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+        <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+        <p id="loginMsg" class="err" role="alert"></p>
+        <button class="primary" type="submit" style="width:100%">Sign in</button>
+      </form>
+    </section>
+
+    <section id="app" hidden>
+      <p id="status" role="status"></p>
+      <div class="tabs" role="tablist" id="tabs" aria-label="Content sections"></div>
+      <div class="card" id="editor"></div>
+      <details class="card" style="margin-top:16px">
+        <summary style="font-weight:700;cursor:pointer">Backup / restore (JSON)</summary>
+        <p class="hint">Copy this text to keep a backup. Paste a previous backup and press Load to restore it (then Save &amp; Publish).</p>
+        <textarea id="json" rows="10" spellcheck="false"></textarea>
+        <p><button type="button" id="loadJson">Load from text</button> <button type="button" id="refreshJson">Refresh text</button></p>
+      </details>
+      <p class="hint">Only real information should be published — prices, dates, seats and discounts stay empty until you add genuine ones. Photos must be images you own or are licensed to use.</p>
+    </section>
+  </main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCkczeRthFs-O8r4PAB5hGfHd3fm_waqQI",
+  authDomain: "wander-venture.firebaseapp.com",
+  projectId: "wander-venture",
+  storageBucket: "wander-venture.firebasestorage.app",
+  messagingSenderId: "834986747896",
+  appId: "1:834986747896:web:2b13b0dce23a45c3b9d80d"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (s) => document.querySelector(s);
+let data = null, section = "trips", dirty = false, user = null;
+
+function status(msg, cls) { const s = $("#status"); s.textContent = msg || ""; s.className = cls || ""; }
+function show(signedIn) {
+  $("#login").hidden = signedIn; $("#app").hidden = !signedIn;
+  ["#saveBtn", "#signOut", "#viewSite", "#who"].forEach((s) => { $(s).hidden = !signedIn; });
+}
+function tabs() {
+  const t = $("#tabs"); t.innerHTML = "";
+  WVEditor.SECTIONS.forEach((s) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = s.title; b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", s.key === section ? "true" : "false");
+    b.onclick = () => { section = s.key; tabs(); draw(); };
+    t.appendChild(b);
+  });
+}
+function draw() { WVEditor.mount($("#editor"), data, section, () => { dirty = true; status("Unsaved changes", ""); }); }
+function refreshJson() { $("#json").value = JSON.stringify(data, null, 2); }
+
+async function load() {
+  status("Loading…");
+  try {
+    const snap = await getDoc(doc(db, "siteContent", "main"));
+    const remote = snap.exists() ? JSON.parse(snap.data().json || "{}") : {};
+    data = WVContent.merge(JSON.parse(JSON.stringify(WVContent.defaults)), remote);
+    status(snap.exists() ? "Loaded published content." : "Nothing published yet — showing website defaults.", "ok");
+  } catch (e) {
+    data = JSON.parse(JSON.stringify(WVContent.defaults));
+    status("Could not load saved content (" + (e.code || e.message) + "). Check the Firestore rules in the setup guide. Showing defaults.", "err");
+  }
+  tabs(); draw(); refreshJson();
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#loginMsg").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("#em").value.trim(), $("#pw").value); }
+  catch (err) { $("#loginMsg").textContent = "Sign-in failed. Check your email and password."; }
+});
+$("#signOut").onclick = () => signOut(auth);
+$("#saveBtn").onclick = async () => {
+  const b = $("#saveBtn"); b.disabled = true; status("Saving…");
+  try {
+    await setDoc(doc(db, "siteContent", "main"), { json: JSON.stringify(data), updatedAt: serverTimestamp(), updatedBy: user.email });
+    dirty = false; refreshJson(); status("Published. The website shows the new content on the next page load.", "ok");
+  } catch (err) {
+    status("Save failed: " + (err.code === "permission-denied" ? "this account is not authorised in the Firestore rules." : (err.code || err.message)), "err");
+  }
+  b.disabled = false;
+};
+$("#loadJson").onclick = () => { try { data = WVContent.merge(JSON.parse(JSON.stringify(WVContent.defaults)), JSON.parse($("#json").value)); tabs(); draw(); dirty = true; status("Loaded from text — press Save & Publish to apply.", "ok"); } catch (e) { status("That text is not valid JSON.", "err"); } };
+$("#refreshJson").onclick = refreshJson;
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+onAuthStateChanged(auth, (u) => { user = u; show(!!u); if (u) { $("#who").textContent = u.email; load(); } });
+</script>
+</body>
+</html>

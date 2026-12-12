@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Bali Packages - Wander Venture</title>
 <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="wv-upgrade.css">
 </head>
 
 <body>
@@ -128,7 +129,8 @@
     <label>Additional Requirements</label>
     <textarea id="notes" placeholder="Mention your budget, honeymoon, group trip, special requests..."></textarea>
 
-    <button type="button" onclick="sendBaliForm()">Get Quote on WhatsApp</button>
+    <button type="submit">Submit Enquiry</button>
+    <button type="button" class="wv-wa-alt" data-wv-whatsapp><i class="fab fa-whatsapp" aria-hidden="true"></i> Prefer WhatsApp? Send these details</button>
 
   </form>
 </section>
@@ -151,5 +153,7 @@
   </p>
 </footer>
 <script src="script.js"></script>
+  <script src="wv-forms.js"></script>
+  <script src="wv-modal.js"></script>
 </body>
 </html>

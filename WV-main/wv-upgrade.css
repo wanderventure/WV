@@ -1,0 +1,163 @@
+/* =============================================================================
+   Wander Venture – shared upgrade styles (scoped with the .wv- prefix).
+   Loaded on every public page. Uses the existing brand tokens from style.css
+   (with safe fallbacks) so nothing existing is restyled.
+   ========================================================================== */
+
+/* ---------- buttons ---------- */
+.wv-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 11px 20px; border-radius: 999px; border: 1.5px solid transparent;
+  font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.2; text-align: center;
+  cursor: pointer; text-decoration: none; transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wv-btn:active { transform: scale(.98); }
+.wv-btn:focus-visible, .wv-modal-close:focus-visible, .wv-chip:focus-visible { outline: 3px solid #F6B84B; outline-offset: 2px; }
+.wv-btn-primary { background: var(--wv-orange, #FF7A00); color: #fff; box-shadow: 0 10px 24px rgba(255,122,0,.28); }
+.wv-btn-primary:hover { background: var(--wv-orange-dark, #E86C00); }
+.wv-btn-ghost { background: #fff; color: var(--wv-green, #081C3A); border-color: var(--wv-line, #E5E7EB); }
+.wv-btn-ghost:hover { border-color: var(--wv-green, #081C3A); }
+.wv-btn-wa { background: #1FA855; color: #fff; }
+.wv-btn-wa:hover { background: #178a45; }
+.wv-btn-link { background: transparent; color: var(--wv-muted, #667085); text-decoration: underline; min-height: 40px; }
+.wv-btn[disabled], .wv-btn.wv-is-sending, button.wv-is-sending { opacity: .75; cursor: progress; pointer-events: none; }
+
+.wv-spinner {
+  width: 16px; height: 16px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: -3px;
+  border: 2.5px solid rgba(255,255,255,.45); border-top-color: #fff; animation: wv-spin .7s linear infinite;
+}
+@keyframes wv-spin { to { transform: rotate(360deg); } }
+
+/* ---------- form feedback ---------- */
+.wv-form-alert {
+  margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; font-size: .95rem; line-height: 1.5;
+  background: #FFF4EC; border: 1px solid #FFD2AD; color: #7A3300;
+}
+.wv-form-alert:focus { outline: none; }
+.wv-alert-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.wv-honey { position: absolute !important; left: -9999px !important; }
+.is-invalid { border-color: #D92D20 !important; box-shadow: 0 0 0 3px rgba(217,45,32,.12) !important; }
+
+/* ---------- thank-you screen ---------- */
+.wv-thanks {
+  position: relative; text-align: center; padding: 34px 22px 28px; border-radius: var(--wv-radius, 18px);
+  background: linear-gradient(180deg, #fff 0%, #F4FAFD 100%); border: 1px solid #DCEBF3;
+  box-shadow: var(--wv-shadow-soft, 0 14px 36px rgba(8,28,58,.09)); color: var(--wv-ink, #1E293B);
+  animation: wv-pop .45s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.wv-thanks:focus { outline: none; }
+.wv-thanks-mark { color: #1FA855; display: flex; justify-content: center; margin-bottom: 8px; }
+.wv-thanks-mark circle { stroke-dasharray: 160; stroke-dashoffset: 160; animation: wv-draw .7s .1s ease forwards; }
+.wv-thanks-mark path { stroke-dasharray: 50; stroke-dashoffset: 50; animation: wv-draw .5s .55s ease forwards; }
+.wv-thanks h3 { margin: 6px 0 6px; font-size: clamp(1.35rem, 4.6vw, 1.75rem); color: var(--wv-green, #081C3A); line-height: 1.25; }
+.wv-thanks p { margin: 0 auto 10px; max-width: 460px; line-height: 1.6; }
+.wv-thanks-lead { font-weight: 700; color: #137A3E; }
+.wv-thanks-sign { margin-top: 16px !important; }
+.wv-thanks-sign strong { display: block; color: var(--wv-green, #081C3A); }
+.wv-thanks-sign em { color: var(--wv-orange-dark, #E86C00); font-style: italic; }
+.wv-thanks-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+.wv-thanks-actions .wv-btn { flex: 1 1 200px; max-width: 280px; }
+@keyframes wv-draw { to { stroke-dashoffset: 0; } }
+@keyframes wv-pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* secondary WhatsApp button used inside legacy forms */
+.wv-wa-alt {
+  display: block; width: 100%; margin-top: 12px; padding: 13px 18px; border-radius: 12px;
+  background: #fff !important; color: #137A3E !important; border: 1.5px solid #1FA855 !important;
+  font: inherit; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+}
+
+/* ---------- enquiry modal / bottom sheet ---------- */
+body.wv-lock { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+.wv-modal {
+  position: fixed; inset: 0; z-index: 2147483000; display: none; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(6,26,54,.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  overscroll-behavior: contain;
+}
+.wv-modal.is-open { display: flex; animation: wv-fade .2s ease both; }
+.wv-modal-sheet {
+  position: relative; width: min(560px, 100%); max-height: min(92vh, 92dvh); overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; background: #fff; color: var(--wv-ink, #1E293B);
+  border-radius: 22px; padding: 26px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 30px 80px rgba(0,0,0,.35); animation: wv-rise .28s cubic-bezier(.2,.9,.3,1) both;
+}
+.wv-modal-sheet:focus { outline: none; }
+.wv-modal-close {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: #F2F4F7; color: var(--wv-green, #081C3A); font-size: 1.3rem; line-height: 1;
+}
+.wv-modal h2 { margin: 0 44px 4px 0; font-size: 1.3rem; color: var(--wv-green, #081C3A); line-height: 1.25; }
+.wv-modal-sub { margin: 0 0 16px; color: var(--wv-muted, #667085); font-size: .93rem; }
+.wv-modal-grab { display: none; }
+.wv-selected-tag {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; margin: 0 0 16px; border-radius: 999px;
+  background: var(--wv-orange-soft, #FFF4EC); color: var(--wv-orange-dark, #E86C00); font-weight: 700; font-size: .92rem;
+}
+@keyframes wv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wv-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .wv-modal { align-items: flex-end; padding: 0; }
+  .wv-modal-sheet { width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 24px 24px 0 0; padding-top: 30px; animation: wv-sheet .3s cubic-bezier(.2,.9,.3,1) both; }
+  .wv-modal-grab { display: block; position: absolute; top: 9px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 4px; background: #D0D5DD; }
+}
+@keyframes wv-sheet { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ---------- compact form fields (modal, widgets and new forms) ---------- */
+.wv-form { display: grid; gap: 14px; }
+.wv-form .wv-row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.wv-form .wv-field { display: grid; gap: 6px; min-width: 0; }
+.wv-form label, .wv-form .wv-label { font-weight: 600; font-size: .9rem; color: var(--wv-green, #081C3A); }
+.wv-form label i.wv-req, .wv-req { color: #D92D20; font-style: normal; }
+.wv-form input:not([type=checkbox]):not([type=radio]), .wv-form select, .wv-form textarea {
+  width: 100%; min-height: 48px; padding: 11px 14px; border: 1.5px solid var(--wv-line, #E5E7EB); border-radius: 12px;
+  background: #fff; color: var(--wv-ink, #1E293B); font: inherit; font-size: 16px; /* 16px stops iOS zoom */
+  -webkit-appearance: none; appearance: none; max-width: 100%;
+}
+.wv-form select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.wv-form textarea { min-height: 88px; resize: vertical; }
+.wv-form input[type=date], .wv-form input[type=month], .wv-form input[type=time] { min-width: 0; }
+.wv-form input:focus, .wv-form select:focus, .wv-form textarea:focus { outline: none; border-color: var(--wv-orange, #FF7A00); box-shadow: 0 0 0 3px rgba(255,122,0,.18); }
+.wv-form .wv-check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: .88rem; color: var(--wv-muted, #667085); }
+.wv-form .wv-check input { width: 22px; height: 22px; margin-top: 1px; flex: 0 0 22px; accent-color: var(--wv-orange, #FF7A00); }
+.wv-form .wv-hint { font-size: .8rem; color: var(--wv-muted, #667085); }
+.wv-form .wv-submit { width: 100%; min-height: 52px; font-size: 1rem; }
+.wv-form .wv-fine { margin: 0; font-size: .8rem; color: var(--wv-muted, #667085); text-align: center; }
+@media (max-width: 480px) { .wv-form .wv-row { grid-template-columns: 1fr; } .wv-form .wv-row.wv-row-keep { grid-template-columns: 1fr 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wv-thanks, .wv-modal.is-open, .wv-modal-sheet { animation: none !important; }
+  .wv-thanks-mark circle, .wv-thanks-mark path { animation: none !important; stroke-dashoffset: 0; }
+  .wv-spinner { animation-duration: 1.6s; }
+}
+
+/* ---------- advanced hotel form (hotels.html) ---------- */
+.wvh-form .wv-req { color: #D92D20; }
+.wvh-form input[readonly] { background: #F7FAFC; color: var(--wv-green, #081C3A); font-weight: 600; }
+.wvh-rooms { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 6px; }
+.wvh-room { display: grid; gap: 10px; padding: 14px; border: 1.5px solid var(--wv-line, #E5E7EB); border-radius: 14px; background: #fff; }
+.wvh-room strong { color: var(--wv-green, #081C3A); }
+.wvh-room label, .wvh-age { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
+.wvh-room select, .wvh-age select { width: 100%; min-height: 46px; padding: 9px 12px; border: 1.5px solid var(--wv-line, #E5E7EB); border-radius: 12px; font: inherit; font-size: 16px; background: #fff; }
+.wvh-ages-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); margin-top: 6px; }
+.wvh-hint { margin: 8px 0 0; font-size: .85rem; color: #B54708; min-height: 1em; }
+.wvh-adv { margin: 18px 0; border: 1.5px solid var(--wv-line, #E5E7EB); border-radius: 16px; background: #fff; overflow: hidden; }
+.wvh-adv > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; font-weight: 700; color: var(--wv-green, #081C3A); min-height: 56px; position: relative; padding-right: 48px; }
+.wvh-adv > summary::-webkit-details-marker { display: none; }
+.wvh-adv > summary small { font-weight: 500; color: var(--wv-muted, #667085); font-size: .83rem; }
+.wvh-adv > summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; color: var(--wv-orange, #FF7A00); }
+.wvh-adv[open] > summary::after { content: "–"; }
+.wvh-adv-body { padding: 4px 18px 18px; }
+.wvh-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wvh-group legend { font-weight: 600; font-size: .9rem; color: var(--wv-green, #081C3A); padding: 0; margin-bottom: 8px; }
+.wvh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wvh-chip { position: relative; }
+.wvh-chip input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; top: 0; margin: 0; cursor: pointer; }
+.wvh-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; border-radius: 999px; border: 1.5px solid var(--wv-line, #E5E7EB); background: #fff; font-size: .9rem; font-weight: 600; color: var(--wv-ink, #1E293B); transition: all .15s ease; }
+.wvh-chip input:checked + span { background: var(--wv-green, #081C3A); border-color: var(--wv-green, #081C3A); color: #fff; }
+.wvh-chip input:focus-visible + span { outline: 3px solid #F6B84B; outline-offset: 2px; }
+
+/* make the [hidden] attribute win over component display rules */
+form[hidden], .wvh-form [hidden], .wv-book [hidden], .wv-thanks[hidden] { display: none !important; }
+.wvh-form .wv-label { display: block; font-weight: 700; color: var(--wv-green, #081C3A); margin-bottom: 4px; }

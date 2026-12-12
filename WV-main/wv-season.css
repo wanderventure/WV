@@ -1,0 +1,31 @@
+/* Wander Venture – Winter / Christmas / New Year overlay (all selectors scoped .wv-season*).
+   Decorative only: pointer-events none, sits inside the hero (below the navigation) and a light snow layer. */
+.hero { position: relative; }
+.wv-season-hero { position: absolute; inset: 0 0 auto 0; height: 150px; pointer-events: none; z-index: 2; overflow: hidden; }
+.wv-season-hero svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wv-gar-base { fill: none; stroke: #0c3b27; stroke-width: 15; stroke-linecap: round; }
+.wv-gar-needle { fill: none; stroke: #1c7447; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 1.2 4.6; }
+.wv-gar-needle2 { fill: none; stroke: #3da16a; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 9; }
+.wv-berry { fill: #C8102E; }
+.wv-bulb { fill: #FFD36B; filter: drop-shadow(0 0 4px rgba(255, 196, 80, .95)); animation: wv-twinkle var(--d, 3s) ease-in-out var(--t, 0s) infinite; }
+.wv-bulb.alt { fill: #FFF1B8; }
+.wv-orn-line { stroke: rgba(255, 224, 140, .85); stroke-width: 1.2; }
+.wv-orn { transform-box: fill-box; transform-origin: 50% 0; animation: wv-sway 5.5s ease-in-out var(--t, 0s) infinite; }
+.wv-orn-cap { fill: #F6B84B; }
+.wv-spark { position: absolute; color: #F6C65B; text-shadow: 0 0 10px rgba(246, 198, 91, .9); line-height: 1; animation: wv-twinkle var(--d, 3.4s) ease-in-out var(--t, 0s) infinite; pointer-events: none; }
+.wv-season-ny { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+
+.wv-snow { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.wv-snow i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o, .8); box-shadow: 0 0 4px rgba(255, 255, 255, .8); will-change: transform; animation: wv-fall var(--dur) linear var(--del) infinite; }
+.wv-season-paused .wv-snow i, .wv-season-paused .wv-bulb, .wv-season-paused .wv-orn, .wv-season-paused .wv-spark { animation-play-state: paused; }
+
+@keyframes wv-fall { 0% { transform: translate3d(0, -4vh, 0); } 50% { transform: translate3d(var(--dx), 52vh, 0); } 100% { transform: translate3d(calc(var(--dx) * -.4), 108vh, 0); } }
+@keyframes wv-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes wv-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+@media (max-width: 640px) { .wv-season-hero { height: 112px; } }
+@media (prefers-reduced-motion: reduce) {
+  .wv-snow { display: none !important; }
+  .wv-bulb, .wv-orn, .wv-spark { animation: none !important; }
+}
+@media print { .wv-season-hero, .wv-snow, .wv-season-ny { display: none !important; } }
